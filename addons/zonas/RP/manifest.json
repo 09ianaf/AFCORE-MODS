@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "AFCORE Zonas Recursos",
+    "description": "Resource Pack AFCORE",
+    "uuid": "a7b8c9d0-1e2f-4a56-8b9c-0d1e2f3a4401",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "b8c9d0e1-2f3a-4b67-9c0d-1e2f3a4b4401",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
