@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "AFCORE Tiempo Recursos",
+    "description": "Resource Pack AFCORE",
+    "uuid": "b4a1f2c3-66d2-4c99-a6e3-1b3c4d5e3301",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "a33e3c1b-7f6a-4f55-bf1a-0a1e2d3c3301",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
