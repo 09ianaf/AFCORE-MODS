@@ -1,0 +1,50 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "AFCORE Comercios 2.0",
+    "description": "Complemento AFCORE para Minecraft Bedrock",
+    "uuid": "d6e5f91a-a7cc-4fb9-93c0-6a4ef4ac2201",
+    "version": [
+      2,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "7e1b4ac8-5cc1-4c5d-82e9-33a39a4f2201",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "f3e8b17c-ae34-4f30-9b2b-9c44d7b92201",
+      "version": [
+        2,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ]
+}
