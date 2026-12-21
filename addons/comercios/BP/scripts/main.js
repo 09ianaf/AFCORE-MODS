@@ -1,8 +1,7 @@
 import { world, system, ItemStack } from "@minecraft/server";
-import { ActionFormData } from "@minecraft/server-ui";
+import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
-// Tienda inicial: se abre al interactuar con aldeanos o NPC etiquetados "af_shop".
-// Cada NPC puede tener su texto mediante el nombre visible; los catálogos se afinan en siguientes versiones.
+const WAND="afcore:varita_edicion", COIN="afcore:moneda";
 const goods=[
  {id:"minecraft:bread",label:"Pan",buy:5,sell:2},
  {id:"minecraft:apple",label:"Manzana",buy:4,sell:1},
@@ -10,30 +9,49 @@ const goods=[
  {id:"minecraft:iron_ingot",label:"Lingote de hierro",buy:20,sell:10},
  {id:"minecraft:gold_ingot",label:"Lingote de oro",buy:30,sell:15}
 ];
-function balance(p){return Number(p.getDynamicProperty("afcore:coins")??0);}
-function setBalance(p,n){p.setDynamicProperty("afcore:coins",Math.max(0,n));}
+function countCoins(p){const inv=p.getComponent("inventory")?.container;if(!inv)return 0;let n=0;for(let i=0;i<inv.size;i++){const it=inv.getItem(i);if(it?.typeId===COIN)n+=it.amount;}return n;}
+function changeCoins(p,delta){
+ const inv=p.getComponent("inventory")?.container;if(!inv)return false;
+ if(delta<0){let need=-delta;if(countCoins(p)<need)return false;for(let i=0;i<inv.size&&need>0;i++){const it=inv.getItem(i);if(it?.typeId!==COIN)continue;const take=Math.min(need,it.amount);need-=take;if(take===it.amount)inv.setItem(i,undefined);else{it.amount-=take;inv.setItem(i,it);}}return true;}
+ let left=delta;while(left>0){const n=Math.min(left,64);const rem=inv.addItem(new ItemStack(COIN,n));if(rem){p.sendMessage("§eNo tienes espacio para todas las monedas.");return false;}left-=n;}return true;
+}
 async function trade(p,npc){
- const name=npc.nameTag||"Comerciante";
- const menu=new ActionFormData().title(name).body("¡Bienvenido!\nMonedas: "+balance(p)).button("Comprar").button("Vender").button("Salir");
+ const name=npc.nameTag||"Comerciante",dialogue=npc.getDynamicProperty("afcore:dialogue")||"¡Bienvenido! ¿Qué necesitas?";
+ const menu=new ActionFormData().title(name).body(dialogue+"\n\nMonedas: "+countCoins(p)).button("Comprar").button("Vender").button("Salir");
  const choice=await menu.show(p);if(choice.canceled||choice.selection===2)return;
  const selling=choice.selection===1;
  const form=new ActionFormData().title((selling?"Vender a ":"Comprar en ")+name).body("Elige un artículo:");
  for(const g of goods)form.button(g.label+" — "+(selling?g.sell:g.buy)+" monedas");
  const r=await form.show(p);if(r.canceled||r.selection===undefined)return;
- const g=goods[r.selection],inv=p.getComponent("inventory").container;
+ const g=goods[r.selection],inv=p.getComponent("inventory")?.container;if(!inv)return;
  if(selling){
   let slot=-1;for(let i=0;i<inv.size;i++)if(inv.getItem(i)?.typeId===g.id){slot=i;break;}
   if(slot<0){p.sendMessage("§cNo tienes ese artículo.");return;}
   const item=inv.getItem(slot);if(item.amount===1)inv.setItem(slot,undefined);else{item.amount--;inv.setItem(slot,item);}
-  setBalance(p,balance(p)+g.sell);p.sendMessage("§aVenta realizada: +"+g.sell+" monedas.");
+  changeCoins(p,g.sell);p.sendMessage("§aVenta realizada: +"+g.sell+" monedas.");
  }else{
-  if(balance(p)<g.buy){p.sendMessage("§cNo tienes monedas suficientes.");return;}
-  try{inv.addItem(new ItemStack(g.id,1));setBalance(p,balance(p)-g.buy);p.sendMessage("§aCompra realizada.");}
-  catch{p.sendMessage("§cNo tienes espacio en el inventario.");}
+  if(countCoins(p)<g.buy){p.sendMessage("§cNo tienes monedas suficientes.");return;}
+  try{const rem=inv.addItem(new ItemStack(g.id,1));if(rem){p.sendMessage("§cNo tienes espacio.");return;}changeCoins(p,-g.buy);p.sendMessage("§aCompra realizada.");}
+  catch{p.sendMessage("§cNo se pudo completar la compra.");}
  }
 }
+async function editNpc(p,npc){
+ if(!p.hasTag("af_admin")){p.sendMessage("§cSolo administradores pueden editar comerciantes.");return;}
+ const f=new ModalFormData().title("AFCORE · Editor de NPC")
+  .textField("Nombre del comerciante","Nombre",npc.nameTag||"Comerciante")
+  .textField("Diálogo de bienvenida","Texto que verá el jugador",String(npc.getDynamicProperty("afcore:dialogue")||"¡Bienvenido! ¿Qué necesitas?"));
+ const r=await f.show(p);if(r.canceled)return;
+ const name=String(r.formValues[0]||"Comerciante").slice(0,40),dialogue=String(r.formValues[1]||"").slice(0,250);
+ npc.nameTag=name;npc.setDynamicProperty("afcore:dialogue",dialogue);if(!npc.hasTag("af_shop"))npc.addTag("af_shop");
+ p.sendMessage("§aComerciante actualizado y protegido.");
+}
+world.afterEvents.itemUseOnEntity.subscribe(e=>{
+ if(e.itemStack.typeId!==WAND)return;
+ system.run(()=>editNpc(e.source,e.target).catch(()=>e.source.sendMessage("§cNo se pudo abrir el editor.")));
+});
 world.afterEvents.playerInteractWithEntity.subscribe(e=>{
- const t=e.target;if(t.typeId!=="minecraft:npc"&&t.typeId!=="minecraft:villager"&&!t.hasTag("af_shop"))return;
+ const t=e.target;if(!t.hasTag("af_shop")&&t.typeId!=="minecraft:npc")return;
  system.run(()=>trade(e.player,t).catch(()=>e.player.sendMessage("§cNo se pudo abrir la tienda.")));
 });
-world.afterEvents.playerSpawn.subscribe(e=>{if(e.initialSpawn&&e.player.getDynamicProperty("afcore:coins")===undefined)e.player.setDynamicProperty("afcore:coins",0);});
+world.beforeEvents.entityHurt.subscribe(e=>{if(e.hurtEntity.hasTag("af_shop"))e.cancel=true;});
+world.afterEvents.playerSpawn.subscribe(e=>{if(e.initialSpawn)e.player.sendMessage("§eAFCORE Comercios: las monedas físicas son tu dinero. Consíguelas en creativo o comerciando.");});
