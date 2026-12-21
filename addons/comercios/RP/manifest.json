@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "AFCORE Comercios 2.0 Recursos",
+    "description": "Resource Pack AFCORE",
+    "uuid": "1d5e0bb8-3df6-44f4-b0f4-4a2d4d7b2201",
+    "version": [
+      2,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "3a64eab5-842b-4d7e-a69f-8db0e39d2201",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    }
+  ]
+}
