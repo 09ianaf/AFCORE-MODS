@@ -1,0 +1,50 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "AFCORE Zonas",
+    "description": "Complemento AFCORE para Minecraft Bedrock",
+    "uuid": "a6e2d7b1-4c91-45f2-9f31-7c4a8d9e4401",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "f1c2d3e4-5a67-4890-b123-456789ab4401",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "b1c2d3e4-5a67-4890-b123-456789ab4401",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ]
+}
