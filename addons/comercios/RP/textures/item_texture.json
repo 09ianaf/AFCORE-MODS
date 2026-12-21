@@ -1,0 +1,15 @@
+{
+  "resource_pack_name": "AFCORE Comercios",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "afcore_coin": {
+      "textures": "textures/items/afcore_coin"
+    },
+    "afcore_npc_egg": {
+      "textures": "textures/items/afcore_npc_egg"
+    },
+    "afcore_wand": {
+      "textures": "textures/items/afcore_wand"
+    }
+  }
+}

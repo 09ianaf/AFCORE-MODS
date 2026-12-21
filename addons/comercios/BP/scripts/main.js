@@ -1,7 +1,7 @@
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
-const WAND="afcore:varita_edicion", COIN="afcore:moneda";
+const WAND="afcore:varita_edicion", COIN="afcore:moneda", NPC_EGG="afcore:huevo_npc";
 const goods=[
  {id:"minecraft:bread",label:"Pan",buy:5,sell:2},
  {id:"minecraft:apple",label:"Manzana",buy:4,sell:1},
@@ -45,12 +45,26 @@ async function editNpc(p,npc){
  npc.nameTag=name;npc.setDynamicProperty("afcore:dialogue",dialogue);if(!npc.hasTag("af_shop"))npc.addTag("af_shop");
  p.sendMessage("§aComerciante actualizado y protegido.");
 }
-world.afterEvents.itemUseOnEntity.subscribe(e=>{
- if(e.itemStack.typeId!==WAND)return;
- system.run(()=>editNpc(e.source,e.target).catch(()=>e.source.sendMessage("§cNo se pudo abrir el editor.")));
+world.afterEvents.itemUse.subscribe(e=>{
+ if(e.itemStack?.typeId!==NPC_EGG)return;
+ const p=e.source;
+ system.run(()=>{
+  try{
+   const npc=p.dimension.spawnEntity("minecraft:npc",p.location);
+   npc.nameTag="Nuevo comerciante";
+   npc.addTag("af_shop");
+   npc.setDynamicProperty("afcore:dialogue","¡Bienvenido! ¿Qué necesitas?");
+   p.sendMessage("§aNPC AFCORE creado. Usa la varita para editarlo.");
+  }catch(err){p.sendMessage("§cNo se pudo crear el NPC en esta versión de Bedrock.");}
+ });
 });
 world.afterEvents.playerInteractWithEntity.subscribe(e=>{
- const t=e.target;if(!t.hasTag("af_shop")&&t.typeId!=="minecraft:npc")return;
+ const t=e.target;
+ if(e.itemStack?.typeId===WAND){
+  system.run(()=>editNpc(e.player,t).catch(()=>e.player.sendMessage("§cNo se pudo abrir el editor.")));
+  return;
+ }
+ if(!t.hasTag("af_shop")&&t.typeId!=="minecraft:npc")return;
  system.run(()=>trade(e.player,t).catch(()=>e.player.sendMessage("§cNo se pudo abrir la tienda.")));
 });
 world.beforeEvents.entityHurt.subscribe(e=>{if(e.hurtEntity.hasTag("af_shop"))e.cancel=true;});
