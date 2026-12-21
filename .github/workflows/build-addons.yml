@@ -1,0 +1,32 @@
+name: Validate and package Bedrock addons
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate and package ready addons
+        run: node scripts/build-addons.mjs
+      - name: Upload .mcaddon files
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AFCORE-MODS-mcaddons
+          path: dist/*.mcaddon
+          if-no-files-found: warn
+          retention-days: 14
