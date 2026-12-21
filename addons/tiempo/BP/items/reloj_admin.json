@@ -1,5 +1,20 @@
 {
- "format_version":"1.20.50",
- "minecraft:item":{"description":{"identifier":"afcore:reloj_admin","menu_category":{"category":"equipment"}},
- "components":{"minecraft:display_name":{"value":"§eReloj AFCORE · Tiempo"},"minecraft:icon":"clock","minecraft:max_stack_size":1}}
+  "format_version": "1.20.50",
+  "minecraft": {
+    "item": {
+      "description": {
+        "identifier": "afcore:reloj_admin",
+        "menu_category": {
+          "category": "equipment"
+        }
+      },
+      "components": {
+        "minecraft:display_name": {
+          "value": "§eReloj AFCORE · Tiempo"
+        },
+        "minecraft:icon": "afcore_clock",
+        "minecraft:max_stack_size": 1
+      }
+    }
+  }
 }
